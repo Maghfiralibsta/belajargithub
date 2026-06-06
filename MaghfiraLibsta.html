@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maghfira Floral Database System</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  /* FLOWER & SOFT PURPLE PALETTE */
+  --bg-deep: #f3eef7;         /* Very soft lavender-pink garden background */
+  --bg-surface: #ffffff;      /* Pure white container for elegant contrast */
+  --bg-element: #fcf8ff;      /* Extremely soft petal purple for fields */
+  --bg-element-hover: #f5ebfa;/* Slightly deeper soft purple for hover */
+  
+  --accent-primary: #a78bfa;  /* Beautiful blooming lilac purple */
+  --accent-light: #c084fc;    /* Bright orchid flower accent */
+  --accent-glow: #fae8ff;     /* Sweet nectar soft purple for highlights */
+  --success: #34d399;         /* Fresh leaf green for active status */
+  --danger: #fca5a5;          /* Soft rose petal red for delete action */
+  
+  --text-main: #4c3e56;       /* Deep plum-charcoal for crisp, readable text */
+  --text-muted: #9480a4;      /* Muted lavender-gray for secondary text */
+  --text-dark: #ffffff;       /* White text inside dark/vibrant buttons */
+  
+  --border-soft: #e9def2;     /* Delicate petal-soft purple border */
+  --border-focus: #a78bfa;    /* Focused violet border */
+  --radius: 16px;             /* Rounded, organic blossom-like corners */
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+body {
+  background: var(--bg-deep);
+  /* Subtle organic background patterns (simulating tiny abstract soft floral vibes) */
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(232, 211, 247, 0.4) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(219, 239, 219, 0.4) 0%, transparent 40%);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  min-height: 100vh;
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.shell {
+  width: 100%;
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 30px;
+}
+
+@media (min-width: 992px) {
+  .shell { grid-template-columns: 380px 1fr; }
+}
+
+/* CARDS & CONTAINERS */
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 28px;
+  height: fit-content;
+  box-shadow: 0 15px 35px -10px rgba(116, 92, 138, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Elegant Top Botanical Line Accent */
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-light), var(--success));
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-soft);
+  padding-bottom: 16px;
+}
+
+.panel-title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+  color: #3b2d45;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-title::before {
+  content: '✿';
+  color: var(--accent-primary);
+  font-size: 18px;
+}
+
+/* BADGES & CHIPS */
+.badge-mode {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.8px;
+}
+.mode-new { background: #f5f0fa; color: var(--accent-primary); border: 1px solid #e1d3f0; }
+.mode-edit { background: #effbf7; color: #10b981; border: 1px solid #cbf3e5; }
+
+/* SYSTEM SUMMARY BADGES */
+.stats-row {
+  display: flex;
+  gap: 14px;
+  background: var(--bg-element);
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-soft);
+}
+.stat-item {
+  flex: 1;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.stat-item b {
+  color: var(--text-main);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* FORM CONTROLS */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.form-group label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.form-group input, .form-group select {
+  background: var(--bg-element);
+  border: 1px solid var(--border-soft);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  transition: all 0.25s ease;
+  width: 100%;
+}
+.form-group input:focus, .form-group select:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.15);
+}
+.form-group input[readonly] {
+  color: var(--text-muted);
+  background: rgba(243, 238, 247, 0.5);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.form-group select option {
+  background: var(--bg-surface);
+}
+
+/* BUTTONS */
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.btn {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 13px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.btn-main {
+  background: linear-gradient(135deg, var(--accent-primary), #906ffa);
+  color: var(--text-dark);
+  box-shadow: 0 4px 12px rgba(167, 139, 250, 0.25);
+}
+.btn-main:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 16px rgba(167, 139, 250, 0.35);
+}
+.btn-alt {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-soft);
+}
+.btn-alt:hover {
+  background: var(--bg-element-hover);
+  color: var(--text-main);
+  border-color: var(--accent-primary);
+}
+.btn-kill {
+  background: #fff5f5;
+  color: #ef4444;
+  border: 1px solid #fee2e2;
+}
+.btn-kill:hover {
+  background: #fee2e2;
+  transform: translateY(-1px);
+}
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* TABLE TOOLBAR */
+.toolbar {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.search-container {
+  flex: 1;
+  min-width: 220px;
+}
+.search-container input {
+  background: var(--bg-element);
+  border: 1px solid var(--border-soft);
+  color: var(--text-main);
+  padding: 11px 16px;
+  border-radius: 10px;
+  width: 100%;
+  transition: all 0.25s;
+}
+.search-container input:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.15);
+}
+
+/* CUSTOM TABLES */
+.table-scroll {
+  overflow-x: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-soft);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+th {
+  background: var(--bg-element);
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 16px 20px;
+  border-bottom: 2px solid var(--border-soft);
+  user-select: none;
+}
+th[onclick] {
+  cursor: pointer;
+}
+th[onclick]:hover {
+  color: var(--accent-primary);
+  background: var(--bg-element-hover);
+}
+td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text-main);
+  vertical-align: middle;
+}
+tr { transition: background 0.2s ease; cursor: pointer; }
+tr:hover td { background: var(--bg-element-hover); }
+tr.selected td {
+  background: rgba(167, 139, 250, 0.07);
+  border-bottom-color: var(--accent-primary);
+}
+
+/* COMPONENT STYLES inside TABLE */
+.pill-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.status-on { background: #e6fbf4; color: #059669; }
+.status-off { background: #fff1f2; color: #e11d48; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.id-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #7c3aed;
+  background: #f3eef7;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #e1d3f0;
+}
+
+.action-inline-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+.action-inline-btn:hover.edit-tr { color: var(--accent-primary); background: rgba(167, 139, 250, 0.1); }
+.action-inline-btn:hover.del-tr { color: #ef4444; background: #fee2e2; }
+
+.fallback-empty {
+  text-align: center;
+  padding: 54px 20px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* FOOTER & PAGINATION */
+.table-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-soft);
+  padding-top: 16px;
+}
+.pagination-controls { display: flex; gap: 6px; }
+.page-btn {
+  background: var(--bg-element);
+  border: 1px solid var(--border-soft);
+  color: var(--text-main);
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+.page-btn:hover { border-color: var(--accent-primary); color: var(--accent-primary); background: var(--bg-surface); }
+.page-btn.active { background: linear-gradient(135deg, var(--accent-primary), #906ffa); border-color: var(--accent-primary); color: var(--text-dark); font-weight: 600; }
+.page-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* SYSTEM TOAST */
+.toast-box {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1000;
+}
+.toast {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  padding: 14px 22px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 10px 25px rgba(116, 92, 138, 0.15);
+  animation: entrance 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.toast.success { border-left: 4px solid #10b981; color: #059669; background: #f0fdf4; }
+.toast.error { border-left: 4px solid #ef4444; color: #b91c1c; background: #fdf2f2; }
+.toast.info { border-left: 4px solid var(--accent-primary); color: #6d28d9; background: #f5f3ff; }
+@keyframes entrance { from { transform: translateY(15px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Data Pengguna</span>
+      <span class="badge-mode mode-new" id="form-mode-badge">MODE BARU</span>
+    </div>
+    
+    <div class="stats-row">
+      <div class="stat-item">Total Flora: <b id="stat-total">0</b></div>
+      <div class="stat-item">Aktif: <b id="stat-active" style="color:#059669">0</b></div>
+    </div>
+
+    <form id="user-form" onsubmit="event.preventDefault(); Actions.save();" style="display:flex; flex-direction:column; gap:18px;">
+      <div class="form-group">
+        <label for="input-id">ID Pengguna</label>
+        <input type="text" id="input-id" readonly placeholder="Diisi otomatis oleh sistem...">
+      </div>
+      <div class="form-group">
+        <label for="input-nama">Nama Lengkap</label>
+        <input type="text" id="input-nama" required placeholder="Masukkan nama user...">
+      </div>
+      <div class="form-group">
+        <label for="input-sandi">Kata Sandi</label>
+        <input type="password" id="input-sandi" placeholder="Minimal 6 karakter...">
+      </div>
+      <div class="form-group">
+        <label for="input-status">Status Akun</label>
+        <select id="input-status">
+          <option value="aktif">Aktif</option>
+          <option value="nonaktif">Nonaktif</option>
+        </select>
+      </div>
+      
+      <div class="btn-stack">
+        <button type="submit" class="btn btn-main" id="btn-save-submit">✿ Simpan Pengguna</button>
+        <button type="button" class="btn btn-alt" onclick="Actions.reset()">↺ Batal / Bersihkan</button>
+        <div style="border-top:1px solid var(--border-soft); margin: 6px 0;"></div>
+        <button type="button" class="btn btn-kill" id="btn-action-delete" onclick="Actions.removeSelected()" disabled>✕ Hapus Akun</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel" style="width:100%;">
+    <div class="panel-header">
+      <span class="panel-title">Database Central System</span>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-container">
+        <input type="text" id="filter-search" placeholder="Cari nama, ID, atau status..." oninput="Pipeline.render()">
+      </div>
+      <select class="form-group" id="filter-status-select" onchange="Pipeline.render()" style="width:auto; padding: 11px 14px;">
+        <option value="">Semua Status</option>
+        <option value="aktif">Aktif</option>
+        <option value="nonaktif">Nonaktif</option>
+      </select>
+      <select class="form-group" id="rows-per-page" onchange="Pipeline.render()" style="width:auto; padding: 11px 14px;">
+        <option value="10">10 Baris</option>
+        <option value="25">25 Baris</option>
+        <option value="50">50 Baris</option>
+      </select>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="Pipeline.sort('id')">ID Pengguna ↕</th>
+            <th onclick="Pipeline.sort('nama')">Nama Lengkap ↕</th>
+            <th onclick="Pipeline.sort('status')">Status ↕</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="table-data-rows"></tbody>
+      </table>
+      <div class="fallback-empty" id="table-empty-view" style="display:none;">
+        Tidak ada data pengguna yang sesuai dengan kriteria filter.
+      </div>
+    </div>
+
+    <div class="table-footer">
+      <span id="footer-data-counter">Menampilkan 0 data</span>
+      <div class="pagination-controls" id="table-pagination-block"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-box" id="toast-container"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATABASE INTERACTION SYSTEM (IndexedDB)
+// ═══════════════════════════════════════════
+const STORAGE_CONFIG = { name: 'MaghfiraDBSystem', version: 1, store: 'users_store' };
+let localDatabaseConnection = null;
+let systemMemoryCache = [];
+let currentActiveSelectedId = null;
+
+const DBEngine = {
+  connect() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(STORAGE_CONFIG.name, STORAGE_CONFIG.version);
+      request.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORAGE_CONFIG.store)) {
+          db.createObjectStore(STORAGE_CONFIG.store, { keyPath: 'id' });
+        }
+      };
+      request.onsuccess = (e) => { localDatabaseConnection = e.target.result; resolve(); };
+      request.onerror = (e) => reject(e.target.error);
+    });
+  },
+  fetch() {
+    return new Promise((resolve) => {
+      const tx = localDatabaseConnection.transaction(STORAGE_CONFIG.store, 'readonly');
+      const req = tx.objectStore(STORAGE_CONFIG.store).getAll();
+      req.onsuccess = () => resolve(req.result);
+    });
+  },
+  insertOrUpdate(record) {
+    return new Promise((resolve) => {
+      const tx = localDatabaseConnection.transaction(STORAGE_CONFIG.store, 'readwrite');
+      const req = tx.objectStore(STORAGE_CONFIG.store).put(record);
+      req.onsuccess = () => resolve();
+    });
+  },
+  destroy(id) {
+    return new Promise((resolve) => {
+      const tx = localDatabaseConnection.transaction(STORAGE_CONFIG.store, 'readwrite');
+      const req = tx.objectStore(STORAGE_CONFIG.store).delete(id);
+      req.onsuccess = () => resolve();
+    });
+  }
+};
+
+// ═══════════════════════════════════════════
+// DATA PIPELINE (FILTER, SORT, PAGINATION)
+// ═══════════════════════════════════════════
+let sortFieldKey = '';
+let sortDirectionMultiplier = 1;
+let currentPaginationPage = 1;
+
+const Pipeline = {
+  sort(key) {
+    if (sortFieldKey === key) {
+      sortDirectionMultiplier *= -1;
+    } else {
+      sortFieldKey = key;
+      sortDirectionMultiplier = 1;
+    }
+    this.render();
+  },
+  render() {
+    const searchString = (document.getElementById('filter-search').value || '').toLowerCase();
+    const statusFilter = document.getElementById('filter-status-select').value;
+    const itemsPerPage = parseInt(document.getElementById('rows-per-page').value || '10');
+
+    // 1. Filtering
+    let computedData = systemMemoryCache.filter(row => {
+      const matchesSearch = !searchString || row.id.toLowerCase().includes(searchString) || row.nama.toLowerCase().includes(searchString);
+      const matchesStatus = !statusFilter || row.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+
+    // 2. Sorting
+    if (sortFieldKey) {
+      computedData.sort((a, b) => {
+        const valA = String(a[sortFieldKey] || '').toLowerCase();
+        const valB = String(b[sortFieldKey] || '').toLowerCase();
+        return valA < valB ? -sortDirectionMultiplier : valA > valB ? sortDirectionMultiplier : 0;
+      });
+    }
+
+    // 3. Pagination Engine
+    const totalMatchingItems = computedData.length;
+    const maxPossiblePages = Math.max(1, Math.ceil(totalMatchingItems / itemsPerPage));
+    if (currentPaginationPage > maxPossiblePages) currentPaginationPage = maxPossiblePages;
+    
+    const sliceStartIndex = (currentPaginationPage - 1) * itemsPerPage;
+    const paginatedSlice = computedData.slice(sliceStartIndex, sliceStartIndex + itemsPerPage);
+
+    // 4. Update UI Elements
+    this.drawTableRows(paginatedSlice);
+    this.drawPaginationControls(totalMatchingItems, itemsPerPage, maxPossiblePages);
+    this.drawSystemIndicators();
+  },
+  drawTableRows(dataset) {
+    const tbody = document.getElementById('table-data-rows');
+    const emptyFallback = document.getElementById('table-empty-view');
+    
+    if (dataset.length === 0) {
+      tbody.innerHTML = '';
+      emptyFallback.style.display = 'block';
+      return;
+    }
+    
+    emptyFallback.style.display = 'none';
+    tbody.innerHTML = dataset.map(row => {
+      const isSelectedClass = row.id === currentActiveSelectedId ? 'selected' : '';
+      const statusClass = row.status === 'aktif' ? 'status-on' : 'status-off';
+      
+      return `<tr class="${isSelectedClass}" onclick="Actions.select('${row.id}')">
+        <td><span class="id-tag">${row.id}</span></td>
+        <td style="font-weight: 500; color: #3b2d45;">${row.nama}</td>
+        <td><span class="pill-status ${statusClass}"><span class="status-dot"></span>${row.status}</span></td>
+        <td>
+          <button class="action-inline-btn edit-tr" title="Ubah data" onclick="event.stopPropagation(); Actions.select('${row.id}')">✎</button>
+          <button class="action-inline-btn del-tr" title="Hapus langsung" onclick="event.stopPropagation(); Actions.directKill('${row.id}')">✕</button>
+        </td>
+      </tr>`;
+    }).join('');
+  },
+  drawPaginationControls(total, perPage, totalPages) {
+    const infoText = document.getElementById('footer-data-counter');
+    const container = document.getElementById('table-pagination-block');
+    
+    const startNum = total ? (currentPaginationPage - 1) * perPage + 1 : 0;
+    const endNum = Math.min(currentPaginationPage * perPage, total);
+    infoText.textContent = total ? `Menampilkan ${startNum}–${endNum} dari ${total} data` : 'Sistem kosong';
+
+    let pageArray = [];
+    if (totalPages <= 5) {
+      for (let i = 1; i <= totalPages; i++) pageArray.push(i);
+    } else {
+      pageArray.push(1);
+      if (currentPaginationPage > 3) pageArray.push('…');
+      for (let i = Math.max(2, currentPaginationPage - 1); i <= Math.min(totalPages - 1, currentPaginationPage + 1); i++) {
+        pageArray.push(i);
+      }
+      if (currentPaginationPage < totalPages - 2) pageArray.push('…');
+      pageArray.push(totalPages);
+    }
+
+    container.innerHTML = pageArray.map(p => {
+      if (p === '…') return `<span style="padding: 0 4px; color: var(--text-muted)">…</span>`;
+      return `<button class="page-btn ${p === currentPaginationPage ? 'active' : ''}" onclick="currentPaginationPage = ${p}; Pipeline.render();">${p}</button>`;
+    }).join('');
+  },
+  drawSystemIndicators() {
+    document.getElementById('stat-total').textContent = systemMemoryCache.length;
+    document.getElementById('stat-active').textContent = systemMemoryCache.filter(r => r.status === 'aktif').length;
+  }
+};
+
+// ═══════════════════════════════════════════
+// CORE BUSINESS ACTIONS & MUTATIONS
+// ═══════════════════════════════════════════
+const Actions = {
+  select(id) {
+    currentActiveSelectedId = id;
+    const matchingData = systemMemoryCache.find(r => r.id === id);
+    if (!matchingData) return;
+
+    document.getElementById('input-id').value = matchingData.id;
+    document.getElementById('input-nama').value = matchingData.nama;
+    document.getElementById('input-sandi').value = ''; // Keep password field empty for security/update convenience
+    document.getElementById('input-status').value = matchingData.status;
+
+    document.getElementById('form-mode-badge').className = 'badge-mode mode-edit';
+    document.getElementById('form-mode-badge').textContent = 'MODE UBAH';
+    document.getElementById('btn-save-submit').textContent = '✿ Perbarui Pengguna';
+    document.getElementById('btn-action-delete').disabled = false;
+    
+    Pipeline.render();
+  },
+  reset() {
+    currentActiveSelectedId = null;
+    document.getElementById('user-form').reset();
+    document.getElementById('input-id').value = '';
+
+    document.getElementById('form-mode-badge').className = 'badge-mode mode-new';
+    document.getElementById('form-mode-badge').textContent = 'MODE BARU';
+    document.getElementById('btn-save-submit').textContent = '✿ Simpan Pengguna';
+    document.getElementById('btn-action-delete').disabled = true;
+
+    Pipeline.render();
+  },
+  async save() {
+    const nameField = document.getElementById('input-nama').value.trim();
+    const passwordField = document.getElementById('input-sandi').value;
+    const statusField = document.getElementById('input-status').value;
+
+    if (!nameField) { runtimeToast('Nama tidak diperbolehkan kosong!', 'error'); return; }
+    if (!currentActiveSelectedId && passwordField.length < 6) { 
+      runtimeToast('Kata sandi untuk user baru minimal 6 karakter!', 'error'); 
+      return; 
+    }
+
+    let packageData;
+    if (currentActiveSelectedId) {
+      const oldRecord = systemMemoryCache.find(r => r.id === currentActiveSelectedId);
+      packageData = {
+        id: currentActiveSelectedId,
+        nama: nameField,
+        sandi: passwordField ? passwordField : oldRecord.sandi,
+        status: statusField
+      };
+    } else {
+      const generatedUniqueId = 'MGF-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 5).toUpperCase();
+      packageData = {
+        id: generatedUniqueId,
+        nama: nameField,
+        sandi: passwordField,
+        status: statusField
+      };
+    }
+
+    await DBEngine.insertOrUpdate(packageData);
+    systemMemoryCache = await DBEngine.fetch();
+    runtimeToast(currentActiveSelectedId ? 'Data akun berhasil diperbarui!' : 'Akun baru berhasil didaftarkan!', 'success');
+    this.reset();
+  },
+  async removeSelected() {
+    if (!currentActiveSelectedId) return;
+    const targetingRecord = systemMemoryCache.find(r => r.id === currentActiveSelectedId);
+    if (!targetingRecord) return;
+
+    if (confirm(`Apakah Anda benar-benar yakin ingin menghapus user "${targetingRecord.nama}"?`)) {
+      await DBEngine.destroy(currentActiveSelectedId);
+      systemMemoryCache = await DBEngine.fetch();
+      runtimeToast(`Data akun "${targetingRecord.nama}" telah dihapus.`, 'info');
+      this.reset();
+    }
+  },
+  async directKill(id) {
+    const targetingRecord = systemMemoryCache.find(r => r.id === id);
+    if (!targetingRecord || !confirm(`Hapus permanen akun "${targetingRecord.nama}"?`)) return;
+
+    await DBEngine.destroy(id);
+    systemMemoryCache = await DBEngine.fetch();
+    if (currentActiveSelectedId === id) this.reset();
+    runtimeToast(`Akun "${targetingRecord.nama}" berhasil dihapus.`, 'info');
+    Pipeline.render();
+  }
+};
+
+// ═══════════════════════════════════════════
+// NOTIFICATION TOAST AGGREGATOR
+// ═══════════════════════════════════════════
+function runtimeToast(message, variant = 'info') {
+  const container = document.getElementById('toast-container');
+  const node = document.createElement('div');
+  node.className = `toast ${variant}`;
+  node.textContent = message;
+  container.appendChild(node);
+  
+  setTimeout(() => {
+    node.style.opacity = '0';
+    node.style.transform = 'translateY(8px)';
+    node.style.transition = 'all 0.3s ease';
+    setTimeout(() => node.remove(), 300);
+  }, 3000);
+}
+
+// ═══════════════════════════════════════════
+// INITIAL DUMMY CORE SEEDING
+// ═══════════════════════════════════════════
+const SAMPLE_MOCK_SEED = [
+  { id: 'MGF-ADMINISTRATOR', nama: 'Maghfira Premium Core', sandi: 'rootsecure', status: 'aktif' },
+  { id: 'MGF-SYS01', nama: 'Andhika Hilman', sandi: 'devpass99', status: 'aktif' },
+  { id: 'MGF-USR02', nama: 'Budi Hartono', sandi: 'budi1234', status: 'aktif' },
+  { id: 'MGF-USR03', nama: 'Citra Kirana', sandi: 'citrasandi', status: 'nonaktif' }
+];
+
+// ═══════════════════════════════════════════
+// ENGINE SYSTEM APPLICATION STARTUP
+// ═══════════════════════════════════════════
+(async function MainSystemBootstrap() {
+  try {
+    await DBEngine.connect();
+    systemMemoryCache = await DBEngine.fetch();
+    
+    // Auto-seed if engine storage is initially blank
+    if (systemMemoryCache.length === 0) {
+      for (const item of SAMPLE_MOCK_SEED) {
+        await DBEngine.insertOrUpdate(item);
+      }
+      systemMemoryCache = await DBEngine.fetch();
+    }
+
+    Actions.reset();
+    runtimeToast('Sistem Management Basis Data Maghfira Online.', 'info');
+  } catch (criticalFailureError) {
+    console.error("System crash on init sequence: ", criticalFailureError);
+  }
+})();
+</script>
+</body>
+</html>
